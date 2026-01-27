@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { clientQuestionSchema, quizSubmissionSchema, quizResultSchema } from './schema';
+export * from './schema';
 
 export const api = {
   questions: {
