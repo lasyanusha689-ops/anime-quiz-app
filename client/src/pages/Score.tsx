@@ -104,7 +104,7 @@ export default function Score() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 px-4">
             <div className="p-4 rounded-xl bg-muted/50 border border-border">
               <div className="text-xs font-bold uppercase text-muted-foreground mb-1">Total Score</div>
-              <div className="text-3xl font-black text-foreground">{result.score}/{result.total}</div>
+              <div className="text-3xl font-black text-foreground">{result.correct}/{result.total}</div>
             </div>
             <div className="p-4 rounded-xl bg-green-500/10 border border-green-500/20">
               <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase text-green-600 dark:text-green-400 mb-1">
