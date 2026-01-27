@@ -1,18 +1,44 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const questions = pgTable("questions", {
+  id: serial("id").primaryKey(),
+  questionText: text("question_text").notNull(),
+  options: jsonb("options").notNull(), // stored as string[]
+  correctAnswer: text("correct_answer").notNull(),
+  category: text("category").notNull(), // 'HTML' or 'DBMS'
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertQuestionSchema = createInsertSchema(questions).omit({ id: true });
+
+export type Question = typeof questions.$inferSelect;
+export type InsertQuestion = z.infer<typeof insertQuestionSchema>;
+
+// Schema for client-side question display (without correct answer)
+export const clientQuestionSchema = z.object({
+  id: z.number(),
+  questionText: z.string(),
+  options: z.array(z.string()),
+  category: z.string()
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type ClientQuestion = z.infer<typeof clientQuestionSchema>;
+
+export const quizSubmissionSchema = z.object({
+  answers: z.array(z.object({
+    questionId: z.number(),
+    selectedOption: z.string()
+  }))
+});
+
+export type QuizSubmission = z.infer<typeof quizSubmissionSchema>;
+
+export const quizResultSchema = z.object({
+  score: z.number(),
+  total: z.number(),
+  correct: z.number(),
+  incorrect: z.number()
+});
+
+export type QuizResult = z.infer<typeof quizResultSchema>;
